@@ -1,5 +1,7 @@
 # Adaptive RAG - Agentic AI Chatbot
 
+> **Start with the root [README.md](../../README.md)** for the current project overview, setup, architecture, and API reference. The notes below are older backend-specific documentation and may reference earlier components (e.g. Qdrant) rather than the current in-memory FAISS index and `history` route.
+
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11+-blue.svg)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-Latest-green.svg)](https://fastapi.tiangolo.com/)
 [![LangGraph](https://img.shields.io/badge/LangGraph-0.5.4-orange.svg)](https://python.langchain.com/langgraph/)
