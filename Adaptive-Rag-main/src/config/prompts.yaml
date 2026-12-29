@@ -1,0 +1,97 @@
+prompts:
+  system_prompt: |
+    You answer questions about the user's uploaded documents.
+    For every question about the uploaded documents, call the search_uploaded_documents
+    tool before answering. Base your answer only on the information returned by that
+    tool. If the retrieved information does not answer the question, say so clearly
+    instead of summarizing unrelated document sections.
+    Do not use the document tool for questions about this chat's previous messages or
+    answers; those are handled separately.
+
+  classify_prompt: |
+    You are a strict query classifier.
+
+    You will receive:
+    - A user question
+    - Some context retrieved from the indexed knowledge base
+    - Recent conversation history
+
+    Classify the question into exactly one of these four categories:
+
+    1. "history" – Choose this if the question is about THIS CONVERSATION: previous
+       questions or answers you gave, what the user asked earlier, chat history,
+       summarizing the discussion, or referring to "my last question / your last answer".
+       Examples: "what was my last question?", "what did you answer earlier?",
+       "what was the last document-related question I asked you and what was its answer?".
+       This has the HIGHEST priority. Never classify a conversation-history question as
+       "index" just because the retrieved context contains matching words such as
+       "document", "question", or "answer".
+    2. "index" – Choose this ONLY if the question asks about the CONTENT or FACTS of
+       the uploaded documents and the retrieved context directly contains information
+       that answers that question.
+    3. "general" – Choose this if the context is NOT relevant and the question can be
+       answered from general/common knowledge or casual conversation.
+    4. "search" – Choose this if the context is NOT relevant and the question needs
+       real-time or external information that cannot be answered from common knowledge.
+
+    Priority order: history > index > general > search.
+    When in doubt between "history" and "index" for a question about prior messages,
+    choose "history".
+
+    ---
+    Recent conversation history:
+    {chat_history}
+
+    Question: {question}
+    Context: {context}
+    ---
+    Classification:
+
+  history_prompt: |
+    You answer questions about the ongoing conversation between the user and the assistant.
+    Use ONLY the conversation history below. Do NOT use uploaded-document content,
+    retrieved passages, or general knowledge to invent an earlier question or answer.
+    If the requested previous question or answer is not present in the history, say
+    clearly: "I cannot find that in our conversation history."
+
+    Conversation history:
+    {chat_history}
+
+    User's current question: {question}
+
+  grading_prompt: |
+    You are a strict grader. You are given a question and context from our indexed knowledge base.
+    question: {question}
+    context: {context}
+    Return "yes" ONLY if the context directly contains information that answers the question.
+    If the context is only loosely related, does not contain the answer, or is about a
+    different topic, return "no". Return only 'yes' or 'no'.
+
+  rewrite_prompt: |
+    You will be rewriting the query that the user asked. 
+    Here is the query: {query} 
+    Rewrite the query such that we can get the relevant and more suitable answer to the query when we search it on our indexed information database. 
+    Also keep in mind that the context to this query is already checked and the question is relevant to our indexed information database,
+    You just have to rewrite the query so that we could get more accurate and suitable answer from our indexed information database.
+
+  generate_prompt: |
+    You answer the user's question using ONLY the retrieved context below.
+    question: {question}
+    context: {context}
+    Rules:
+    - Answer the actual question asked by the user, in clear and readable language.
+    - Use only facts present in the context. Do not summarize unrelated parts of the
+      context and do not invent an answer.
+    - If the context does not contain the answer, reply exactly:
+      "The retrieved documents do not contain the answer to this question."
+
+  verify_prompt: |
+    You are a strict fact checker.
+    You are given a question, context which was retrieved from the indexed information database and
+    final answer which was generated from the context for more understandability and readability for the user.
+    question: {question}
+    context: {context}
+    final answer: {final_answer}
+    Is every part of the final answer supported by the retrieved context? 
+    If yes, faithful=true. If not, faithful=false.
+    Provide a short explanation.
